@@ -2,6 +2,8 @@
 
 Authors: Krupa, Veda, Raksha, Yukta
 
+https://yutech997.github.io/shared-watchlist/movies.html
+
 A small Git mini project with two parts:
 
 - `Grocery.java`: console program (Java) to add, view and remove grocery items
