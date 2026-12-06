@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shared Movie Watchlist</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --ink: #1f2430;
+      --muted: #6b7280;
+      --accent: #2f5d8a;
+      --line: #e3dfd5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    main {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.9rem; }
+    .sub { margin: 0 0 24px; color: var(--muted); font-family: Arial, sans-serif; font-size: 0.95rem; }
+    form { display: flex; gap: 8px; margin-bottom: 20px; }
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 1rem;
+      background: var(--card);
+    }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:focus-visible, input:focus-visible { outline: 3px solid #9bb8d3; outline-offset: 2px; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+    li.watched span { text-decoration: line-through; color: var(--muted); }
+    li span { flex: 1; }
+    li button { background: transparent; color: var(--muted); padding: 4px 8px; border: 1px solid var(--line); }
+    .empty { color: var(--muted); font-family: Arial, sans-serif; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Shared Movie Watchlist</h1>
+    <p class="sub">Add movies we want to watch. Tick the box once we have watched it.</p>
+
+    <form id="add-form">
+      <input type="text" id="movie-input" placeholder="Movie name" aria-label="Movie name" required>
+      <button type="submit">Add movie</button>
+    </form>
+
+    <ul id="movie-list"></ul>
+  </main>
+
+  <script>
+    // Each movie looks like: { title: "Inception", watched: false }
+    let movies = [];
+
+    // Load saved movies from the browser, or start with two examples
+    function loadMovies() {
+      try {
+        const saved = localStorage.getItem("movies");
+        if (saved) {
+          movies = JSON.parse(saved);
+          return;
+        }
+      } catch (e) {
+        // storage not available, just use the defaults below
+      }
+      movies = [
+        { title: "Inception", watched: false },
+        { title: "Interstellar", watched: false }
+      ];
+    }
+
+    function saveMovies() {
+      try {
+        localStorage.setItem("movies", JSON.stringify(movies));
+      } catch (e) {
+        // ignore: the list still works for this session
+      }
+    }
+
+    function render() {
+      const list = document.getElementById("movie-list");
+      list.innerHTML = "";
+
+      if (movies.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "No movies yet. Add one above.";
+        list.appendChild(empty);
+        return;
+      }
+
+      movies.forEach(function (movie, index) {
+        const li = document.createElement("li");
+        if (movie.watched) li.className = "watched";
+
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = movie.watched;
+        box.setAttribute("aria-label", "Mark " + movie.title + " as watched");
+        box.addEventListener("change", function () {
+          movies[index].watched = box.checked;
+          saveMovies();
+          render();
+        });
+
+        const name = document.createElement("span");
+        name.textContent = movie.title;
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.textContent = "Remove";
+        del.addEventListener("click", function () {
+          movies.splice(index, 1);
+          saveMovies();
+          render();
+        });
+
+        li.appendChild(box);
+        li.appendChild(name);
+        li.appendChild(del);
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById("add-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      const input = document.getElementById("movie-input");
+      const title = input.value.trim();
+      if (title === "") return;
+      movies.push({ title: title, watched: false });
+      input.value = "";
+      saveMovies();
+      render();
+    });
+
+    loadMovies();
+    render();
+  </script>
+</body>
+</html>
