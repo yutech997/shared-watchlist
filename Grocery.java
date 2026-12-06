@@ -12,7 +12,7 @@ public class Grocery {
         int choice;
 
         do {
-            System.out.println("\n=== Shared Grocery List ===");
+            System.out.println("\n===Our Shared Grocery List ===");
             System.out.println("1. Add item");
             System.out.println("2. View items");
             System.out.println("3. Remove item");
