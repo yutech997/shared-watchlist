@@ -1,1 +1,1 @@
-# shared-watchlist
+# shared-watchlistAuthors: Krupa
